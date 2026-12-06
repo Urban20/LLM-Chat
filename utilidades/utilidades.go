@@ -201,17 +201,21 @@ func Archivo_a_prompt(rutas []string) (Prompt_archivo, error) {
 
 	*/
 
+	for _, r := range rutas { // analogo a la lectura de imagenes
+
+		if !ArchivoTextoPlanoUtf8(r) {
+
+			return Prompt_archivo{}, errors.New("se agrego un archivo invalido")
+		}
+
+	}
+
 	var prompt string
 	var archivos []string
 
 	for _, ruta := range rutas {
 
 		ruta = filepath.Clean(ruta)
-
-		if !ArchivoTextoPlanoUtf8(ruta) {
-
-			return Prompt_archivo{}, errors.New("se agrego un archivo invalido")
-		}
 
 		archivos = append(archivos, ruta)
 
@@ -394,12 +398,18 @@ func Imagen_a_base64(rutas ...string) ([]string, error) {
 
 	var bases []string
 
-	for _, ruta := range rutas {
+	for _, r := range rutas { // evito que se lean archivos que luego no se usarian en caso de un error
+		// por eso primero verifico que todos los archivos sean validos y luego leo todo junto (hago doble lectura)
 
-		if !ArchivoImg(ruta) {
+		if !ArchivoImg(r) {
 
 			return bases, errors.New("se encontraron archivos seleccionados que no son imagenes")
+
 		}
+
+	}
+
+	for _, ruta := range rutas {
 
 		img, imgerr := os.Open(ruta)
 
