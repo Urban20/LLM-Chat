@@ -4,9 +4,11 @@ import (
 	"bufio"
 	_ "embed"
 	"encoding/base64"
+	"errors"
 	"fmt"
 	"io"
 	"math/rand"
+	"net/http"
 	"os"
 	"os/exec"
 	"path/filepath"
@@ -191,7 +193,7 @@ func Formato_string_box(cuerpo map[string]string) []string {
 
 }
 
-func Archivo_a_prompt(rutas []string) Prompt_archivo {
+func Archivo_a_prompt(rutas []string) (Prompt_archivo, error) {
 
 	/*
 		funcion que lee archivos de texto plano como .txt, .md y los transforma en un string
@@ -205,6 +207,11 @@ func Archivo_a_prompt(rutas []string) Prompt_archivo {
 	for _, ruta := range rutas {
 
 		ruta = filepath.Clean(ruta)
+
+		if !ArchivoTextoPlanoUtf8(ruta) {
+
+			return Prompt_archivo{}, errors.New("se agrego un archivo invalido")
+		}
 
 		archivos = append(archivos, ruta)
 
@@ -232,7 +239,7 @@ func Archivo_a_prompt(rutas []string) Prompt_archivo {
 		prompt += fmt.Sprintf("file: [ %s ]", ruta) + fmt.Sprint("\n\n", strings.TrimSpace(string(contenido)), "\n\n")
 	}
 
-	return Prompt_archivo{Prompt: prompt, Archivos: archivos}
+	return Prompt_archivo{Prompt: prompt, Archivos: archivos}, nil
 
 }
 
@@ -388,6 +395,11 @@ func Imagen_a_base64(rutas ...string) ([]string, error) {
 	var bases []string
 
 	for _, ruta := range rutas {
+
+		if !ArchivoImg(ruta) {
+
+			return bases, errors.New("se encontraron archivos seleccionados que no son imagenes")
+		}
 
 		img, imgerr := os.Open(ruta)
 
@@ -563,5 +575,54 @@ func Slice_vacio(sl []string) bool {
 	}
 
 	return true
+
+}
+
+// lee una fraccion del archivo para examinar el tipo de informacion que contiene (primeros 100 bytes)
+func leerFraccionBytes(dir string) ([]byte, error) {
+
+	arch, err := os.Open(dir)
+
+	if err != nil {
+
+		return []byte{}, err
+
+	}
+	defer arch.Close()
+
+	buffer := make([]byte, 100) // esto provoca que no se desborde la memoria en caso de que el archivo sea enorme
+
+	_, err = arch.Read(buffer)
+
+	if err != nil {
+
+		return []byte{}, err
+	}
+
+	return buffer, nil
+}
+
+func tipoArchivo(dir, tipo string) bool {
+
+	data, err := leerFraccionBytes(dir)
+
+	if err != nil {
+
+		return false
+	}
+
+	return strings.Contains(http.DetectContentType(data), strings.ToLower(tipo))
+
+}
+
+func ArchivoTextoPlanoUtf8(dir string) bool {
+
+	return tipoArchivo(dir, "utf-8")
+
+}
+
+func ArchivoImg(dir string) bool {
+
+	return tipoArchivo(dir, "image")
 
 }

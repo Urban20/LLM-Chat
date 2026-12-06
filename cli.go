@@ -77,7 +77,7 @@ func iniciar_conversacion(archivo_prompt utilidades.Prompt_archivo, box utilidad
 
 }
 
-func iniciar_prompts(url string, box utilidades.Box_info) {
+func iniciar_prompts(url string, box utilidades.Box_info) error {
 
 	opciones := []string{fmt.Sprintf("%sVolver%s", utilidades.ANIL, utilidades.RESET), "Borrar contexto", "Adjuntar archivos de texto plano", "Eliminar archivos adjuntos", "Adjuntar imagen", "Ingresar prompt"}
 
@@ -101,7 +101,7 @@ func iniciar_prompts(url string, box utilidades.Box_info) {
 
 			prompts.Descargar_modelo(box.Modelo, api_chat)
 
-			return
+			return nil
 
 		case opciones[1]:
 
@@ -117,7 +117,15 @@ func iniciar_prompts(url string, box utilidades.Box_info) {
 				continue
 			}
 
-			archivo_prompt = utilidades.Archivo_a_prompt(arch_list)
+			data, err := utilidades.Archivo_a_prompt(arch_list)
+
+			archivo_prompt = data
+
+			if err != nil {
+				// se sale del menu de chat pero la memoria del llm no se toca
+				return err
+
+			}
 
 		case opciones[3]:
 
@@ -129,14 +137,13 @@ func iniciar_prompts(url string, box utilidades.Box_info) {
 
 			imagenes, imgerr := utilidades.Imagen_a_base64(imgs...)
 
-			if utilidades.Slice_vacio(imagenes) {
-
-				continue
-			}
-
 			if imgerr != nil {
 
-				utilidades.Logueo_simple(imgerr)
+				return imgerr
+			}
+
+			if utilidades.Slice_vacio(imagenes) {
+
 				continue
 			}
 
@@ -144,8 +151,7 @@ func iniciar_prompts(url string, box utilidades.Box_info) {
 
 			if err := iniciar_conversacion(archivo_prompt, box, api_generate, false, imagenes); err != nil {
 
-				utilidades.Logueo_simple(err)
-				continue
+				return err
 			}
 
 		case opciones[5]:
@@ -159,6 +165,7 @@ func iniciar_prompts(url string, box utilidades.Box_info) {
 
 		}
 	}
+
 }
 
 func listar_modelos_disponibles(url string) []string {
@@ -333,7 +340,12 @@ func main() {
 			Keep_alive:  Ka,
 		}
 
-		iniciar_prompts(url, box)
+		if err := iniciar_prompts(url, box); err != nil {
+
+			utilidades.Logueo_simple(err)
+
+		}
+
 		utilidades.Limpieza_rapida()
 	}
 }
