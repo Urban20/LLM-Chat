@@ -602,14 +602,14 @@ func leerFraccionBytes(dir string) ([]byte, error) {
 
 	buffer := make([]byte, 100) // esto provoca que no se desborde la memoria en caso de que el archivo sea enorme
 
-	_, err = arch.Read(buffer)
+	n, err := arch.Read(buffer)
 
 	if err != nil {
 
 		return []byte{}, err
 	}
 
-	return buffer, nil
+	return buffer[:n], nil
 }
 
 func tipoArchivo(dir, tipo string) bool {
