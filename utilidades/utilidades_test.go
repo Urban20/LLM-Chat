@@ -180,3 +180,29 @@ func TestSlice_vacio(t *testing.T) {
 		})
 	}
 }
+
+func TestTipoArchivo(t *testing.T) {
+	tests := []struct {
+		name string // description of this test case
+		// Named input parameters for target function.
+		tipo string
+		data []byte
+		want bool
+	}{
+
+		{name: "imagen valida png/jpg", tipo: "image", data: []byte{255, 216, 255}, want: true},
+		{name: "imagen GIF", tipo: "image", data: []byte{47, 49, 46, 38}, want: false},
+		{name: "texto plano", tipo: "utf-8", data: []byte{48, 111, 108, 61}, want: true},
+		{name: "imagen como texto plano", tipo: "utf-8", data: []byte{255, 216, 255}, want: false},
+		{name: "texto plano como imagen", tipo: "imagen", data: []byte{48, 111, 108, 61}, want: false},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			got := utilidades.TipoArchivo(tt.tipo, tt.data)
+
+			if got != tt.want {
+				t.Errorf("TipoArchivo() = %v, want %v", got, tt.want)
+			}
+		})
+	}
+}

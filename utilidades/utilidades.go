@@ -612,7 +612,13 @@ func leerFraccionBytes(dir string) ([]byte, error) {
 	return buffer[:n], nil
 }
 
-func tipoArchivo(dir, tipo string) bool {
+func TipoArchivo(tipo string, data []byte) bool { // funcion publica para testing
+
+	return strings.Contains(http.DetectContentType(data), strings.ToLower(tipo))
+
+}
+
+func ArchivoTextoPlanoUtf8(dir string) bool {
 
 	data, err := leerFraccionBytes(dir)
 
@@ -621,18 +627,19 @@ func tipoArchivo(dir, tipo string) bool {
 		return false
 	}
 
-	return strings.Contains(http.DetectContentType(data), strings.ToLower(tipo))
-
-}
-
-func ArchivoTextoPlanoUtf8(dir string) bool {
-
-	return tipoArchivo(dir, "utf-8")
+	return TipoArchivo("utf-8", data)
 
 }
 
 func ArchivoImg(dir string) bool {
 
-	return tipoArchivo(dir, "image")
+	data, err := leerFraccionBytes(dir)
+
+	if err != nil {
+
+		return false
+	}
+
+	return TipoArchivo("image", data)
 
 }
