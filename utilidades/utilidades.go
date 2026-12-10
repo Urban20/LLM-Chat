@@ -106,7 +106,28 @@ func Salir() {
 
 }
 
-func Imprimir_markdown(r Respuesta_LLM) error {
+func FormatearMarkdown(tiempo, prompt, modelo, respuesta_raw string, render *glamour.TermRenderer) (string, error) {
+
+	md, err := render.Render(fmt.Sprint( // evito inyecciones de placeholders
+		tiempo,
+		"**[USUARIO]**:",
+		"\n"+prompt,
+		"\n\n",
+		fmt.Sprintf("# LLM (%s):\n", modelo),
+		respuesta_raw,
+	))
+
+	return md, err
+}
+
+func CrearNuevoRender(coordx int) (*glamour.TermRenderer, error) {
+
+	return glamour.NewTermRenderer(
+		glamour.WithWordWrap(coordx-2), glamour.WithStylesFromJSONBytes(Estilos))
+
+}
+
+func Imprimir_markdown(tiempo, prompt, modelo, respuesta_raw string) error {
 
 	x, y, termerr := term.GetSize(Stdout_fd)
 
@@ -115,22 +136,14 @@ func Imprimir_markdown(r Respuesta_LLM) error {
 		return termerr
 	}
 
-	render, termerr := glamour.NewTermRenderer(
-		glamour.WithWordWrap(x-2), glamour.WithStylesFromJSONBytes([]byte(Estilos)))
+	render, termerr := CrearNuevoRender(x)
 
 	if termerr != nil {
 
 		return termerr
 	}
 
-	md, err := render.Render(fmt.Sprint( // evito inyecciones de placeholders
-		Tiempo_actual(),
-		"**[USUARIO]**:",
-		"\n"+r.Prompt,
-		"\n\n",
-		fmt.Sprintf("# LLM (%s):\n", r.Modelo),
-		r.Respuesta_raw,
-	))
+	md, err := FormatearMarkdown(tiempo, prompt, modelo, respuesta_raw, render)
 
 	if err != nil {
 		return err
