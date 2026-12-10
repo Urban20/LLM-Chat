@@ -17,6 +17,8 @@ import (
 	"sync"
 	"syscall"
 	"time"
+
+	"golang.org/x/term"
 )
 
 const (
@@ -50,7 +52,44 @@ var (
 	Keep_alive_min = flag.Int("ka", 5, "keep alive (tiempo en minutos que permanece el modelo en memoria)")
 )
 
-func iniciar_conversacion(archivo_prompt utilidades.Prompt_archivo, box utilidades.Box_info, endpoint string, chat bool, imagenes []string) error {
+func Mostrar_historial(historial []utilidades.Respuesta_LLM) error {
+
+	var h string
+
+	x, y, err := term.GetSize(utilidades.Stdout_fd)
+
+	if err != nil {
+		return err
+	}
+
+	render, err := utilidades.CrearNuevoRender(x)
+
+	if err != nil {
+
+		return err
+	}
+
+	for _, rta := range historial {
+
+		md, _ := utilidades.FormatearMarkdown(rta.Tiempo, rta.Prompt, rta.Modelo, rta.Respuesta_raw, render)
+
+		h += fmt.Sprint("---", "\n", md, "\n", "---")
+
+	}
+
+	scroll := utilidades.Crear_scroll(y).Renderizar(h)
+
+	if err := scroll.Iniciar(); err != nil {
+
+		return err
+
+	}
+
+	return nil
+
+}
+
+func iniciar_conversacion(archivo_prompt utilidades.Prompt_archivo, box utilidades.Box_info, endpoint string, chat bool, imagenes []string, historial *[]utilidades.Respuesta_LLM) error {
 
 	prompt := utilidades.Input_multilinea("Prompt") //prompt del usuario
 
@@ -67,7 +106,7 @@ func iniciar_conversacion(archivo_prompt utilidades.Prompt_archivo, box utilidad
 
 	go carga.Iniciar(&wg)
 
-	if err := prompts.Comunicacion(archivo_prompt.Prompt, prompt, box, endpoint, &carga, &wg, chat, imagenes); err != nil {
+	if err := prompts.Comunicacion(archivo_prompt.Prompt, prompt, box, endpoint, &carga, &wg, chat, imagenes, historial); err != nil {
 		fmt.Print("\n")
 		utilidades.Advertencia(err)
 		time.Sleep(time.Second * utilidades.TIEMPO_PAUSA)
@@ -79,10 +118,12 @@ func iniciar_conversacion(archivo_prompt utilidades.Prompt_archivo, box utilidad
 
 func iniciar_prompts(url string, box utilidades.Box_info) error {
 
-	opciones := []string{fmt.Sprintf("%sVolver%s", utilidades.ANIL, utilidades.RESET), "Borrar contexto", "Adjuntar archivos de texto plano", "Eliminar archivos adjuntos", "Adjuntar imagen", "Ingresar prompt"}
+	opciones := []string{fmt.Sprintf("%sVolver%s", utilidades.ANIL, utilidades.RESET), "Borrar contexto", "Adjuntar archivos de texto plano", "Eliminar archivos adjuntos", "Adjuntar imagen", "Ingresar prompt", "Mostrar historial"}
 
 	api_chat := fmt.Sprintf("%s/chat", url)
 	api_generate := fmt.Sprintf("%s/generate", url)
+
+	historial := []utilidades.Respuesta_LLM{}
 
 	var archivo_prompt utilidades.Prompt_archivo
 
@@ -149,7 +190,7 @@ func iniciar_prompts(url string, box utilidades.Box_info) error {
 
 			utilidades.Mostrar_archivos(imgs)
 
-			if err := iniciar_conversacion(archivo_prompt, box, api_generate, false, imagenes); err != nil {
+			if err := iniciar_conversacion(archivo_prompt, box, api_generate, false, imagenes, &historial); err != nil {
 
 				return err
 			}
@@ -158,10 +199,13 @@ func iniciar_prompts(url string, box utilidades.Box_info) error {
 
 			utilidades.Mostrar_archivos(archivo_prompt.Archivos)
 
-			if err := iniciar_conversacion(archivo_prompt, box, api_chat, true, []string{}); err != nil {
+			if err := iniciar_conversacion(archivo_prompt, box, api_chat, true, []string{}, &historial); err != nil {
 
 				continue
 			}
+		case opciones[6]:
+
+			Mostrar_historial(historial)
 
 		}
 	}

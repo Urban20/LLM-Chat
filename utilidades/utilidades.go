@@ -331,7 +331,7 @@ func Input_multilinea(input string) string {
 }
 
 //go:embed estilo.json
-var Estilos string
+var Estilos []byte
 
 func crear_selector(dir_actual string) *huh.FilePicker {
 

@@ -129,6 +129,7 @@ func recibir_prompt(resp *http.Response, carga *menu.Carga, wg *sync.WaitGroup, 
 
 	respuesta.Respuesta_raw = strings.TrimSpace(cuerpo)
 	respuesta.Prompt = prompt
+	respuesta.Tiempo = utilidades.Tiempo_actual()
 
 	return respuesta
 
@@ -147,7 +148,7 @@ func procesar_respuesta(r utilidades.Respuesta_LLM) {
 
 	Guardar_en_memoria(r.Respuesta_raw, "LLM (IA)")
 
-	if err := utilidades.Imprimir_markdown(r); err != nil {
+	if err := utilidades.Imprimir_markdown(r.Tiempo, r.Prompt, r.Modelo, r.Respuesta_raw); err != nil {
 
 		fmt.Print("\n\n")
 		utilidades.Error(err)
@@ -158,7 +159,6 @@ func procesar_respuesta(r utilidades.Respuesta_LLM) {
 
 // envio el prompt desde el usuario al LLM
 func enviar_prompt(prompt string, box utilidades.Box_info, endpoint string, chat bool, imagenes []string) (*http.Response, error) {
-	// TODO : meter una struct para ordenar, cambiar los inputs de la funcion
 
 	Guardar_en_memoria(prompt, "user")
 
@@ -191,7 +191,7 @@ func enviar_prompt(prompt string, box utilidades.Box_info, endpoint string, chat
 }
 
 // esta funcion se ocupa del envio y recepcion de los mensajes
-func Comunicacion(prompt_archivo, prompt string, box utilidades.Box_info, endpoint string, carga *menu.Carga, wg *sync.WaitGroup, chat bool, imagenes []string) error {
+func Comunicacion(prompt_archivo, prompt string, box utilidades.Box_info, endpoint string, carga *menu.Carga, wg *sync.WaitGroup, chat bool, imagenes []string, historial *[]utilidades.Respuesta_LLM) error {
 
 	p := utilidades.Estructura_prompt{
 		// prompt archivo se formatea por
@@ -213,6 +213,8 @@ func Comunicacion(prompt_archivo, prompt string, box utilidades.Box_info, endpoi
 	defer time.Sleep(time.Second * 5)
 
 	respuesta := recibir_prompt(resp, carga, wg, chat, prompt, box)
+
+	*historial = append(*historial, respuesta)
 
 	procesar_respuesta(respuesta)
 

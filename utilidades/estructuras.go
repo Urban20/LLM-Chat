@@ -87,6 +87,7 @@ type Respuesta_LLM struct {
 	Tokens        int
 	Prompt        string // prompt del usuario
 	Modelo        string
+	Tiempo        string
 }
 
 func (r Respuesta_LLM) Exportar() error {
