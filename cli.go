@@ -77,6 +77,12 @@ func MostrarHistorial(historial []utilidades.Respuesta_LLM) error {
 
 	}
 
+	if utilidades.StringVacio(h) {
+
+		h = fmt.Sprint("\n", utilidades.ROJO_BRILLANTE, "nada que mostrar todavia", utilidades.RESET)
+
+	}
+
 	scroll := utilidades.CrearScroll(y).Renderizar(h)
 
 	if err := scroll.Iniciar(); err != nil {
