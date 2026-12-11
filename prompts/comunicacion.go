@@ -216,19 +216,16 @@ func Comunicacion(prompt_archivo, prompt string, box utilidades.Box_info, endpoi
 
 	*historial = append(*historial, respuesta)
 
+	if box.Archivo {
+
+		if err := respuesta.Exportar(); err != nil {
+
+			return err
+		}
+
+	}
+
 	procesarRespuesta(respuesta)
-
-	if !box.Archivo {
-
-		return nil
-	}
-
-	err := respuesta.Exportar()
-
-	if err != nil {
-
-		return err
-	}
 
 	return nil
 
