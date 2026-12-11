@@ -275,17 +275,6 @@ func StringVacio(str string) bool {
 
 }
 
-func Input(str string) string {
-
-	fmt.Print(AMARILLO + str + ": " + RESET)
-	sc := bufio.NewScanner(os.Stdin)
-
-	sc.Scan()
-
-	return sc.Text()
-
-}
-
 func InputMultilinea(input string) string {
 	fmt.Print("\n")
 	var valor string
