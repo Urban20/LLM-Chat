@@ -14,6 +14,7 @@ import (
 	"os"
 	"os/signal"
 	"runtime"
+	"slices"
 	"sync"
 	"syscall"
 	"time"
@@ -68,6 +69,8 @@ func MostrarHistorial(historial []utilidades.Respuesta_LLM) error {
 
 		return err
 	}
+
+	slices.Reverse(historial)
 
 	for _, rta := range historial {
 
