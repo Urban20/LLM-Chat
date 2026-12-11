@@ -22,7 +22,7 @@ type Box_info struct {
 
 func (b Box_info) Box_informacion() {
 
-	Limpieza_rapida()
+	LimpiezaRapida()
 
 	contenido_box := map[string]string{
 
@@ -33,7 +33,7 @@ func (b Box_info) Box_informacion() {
 		"Contexto del LLM":    strconv.Itoa(b.Ctx),
 		"Keep alive":          fmt.Sprintf("%d seg", b.Keep_alive),
 	}
-	contenidos := Formato_string_box(contenido_box)
+	contenidos := FormatoStringBox(contenido_box)
 
 	Centrar(box.WithHorizontalPadding(15).
 		WithVerticalPadding(1).

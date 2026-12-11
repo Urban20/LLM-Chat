@@ -1,5 +1,5 @@
 package consola
 
-func Iniciar_ANSI() error {
+func IniciarANSI() error {
 	return nil
 }

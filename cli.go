@@ -29,7 +29,7 @@ const (
 	TIMEOUT_DEFAULT = 5.0
 )
 
-func notificacion_salir() {
+func notificacionSalir() {
 
 	s := make(chan os.Signal, 1)
 
@@ -42,7 +42,7 @@ func notificacion_salir() {
 }
 
 var (
-	conserr        = consola.Iniciar_ANSI()
+	conserr        = consola.IniciarANSI()
 	host_selec     = flag.String("host", HOST_DEFAULT, "url al enpoint de Ollama")
 	puerto_selec   = flag.Int("puerto", PUERTO_DEFAULT, "puerto donde se escucha el endpoint")
 	ctx            = flag.Int("ctx", CTX_DEFAULT, "cantidad de contexto que usa el LLM")
@@ -52,7 +52,7 @@ var (
 	Keep_alive_min = flag.Int("ka", 5, "keep alive (tiempo en minutos que permanece el modelo en memoria)")
 )
 
-func Mostrar_historial(historial []utilidades.Respuesta_LLM) error {
+func MostrarHistorial(historial []utilidades.Respuesta_LLM) error {
 
 	var h string
 
@@ -77,7 +77,7 @@ func Mostrar_historial(historial []utilidades.Respuesta_LLM) error {
 
 	}
 
-	scroll := utilidades.Crear_scroll(y).Renderizar(h)
+	scroll := utilidades.CrearScroll(y).Renderizar(h)
 
 	if err := scroll.Iniciar(); err != nil {
 
@@ -89,18 +89,18 @@ func Mostrar_historial(historial []utilidades.Respuesta_LLM) error {
 
 }
 
-func iniciar_conversacion(archivo_prompt utilidades.Prompt_archivo, box utilidades.Box_info, endpoint string, chat bool, imagenes []string, historial *[]utilidades.Respuesta_LLM) error {
+func iniciarConversacion(archivo_prompt utilidades.Prompt_archivo, box utilidades.Box_info, endpoint string, chat bool, imagenes []string, historial *[]utilidades.Respuesta_LLM) error {
 
-	prompt := utilidades.Input_multilinea("Prompt") //prompt del usuario
+	prompt := utilidades.InputMultilinea("Prompt") //prompt del usuario
 
-	if utilidades.String_vacio(prompt) {
+	if utilidades.StringVacio(prompt) {
 
 		return errors.New("prompt vacio")
 		// esta pensado para salir del input
 
 	}
 
-	carga := menu.Crear_carga()
+	carga := menu.CrearCarga()
 
 	wg := sync.WaitGroup{}
 
@@ -116,7 +116,7 @@ func iniciar_conversacion(archivo_prompt utilidades.Prompt_archivo, box utilidad
 
 }
 
-func iniciar_prompts(url string, box utilidades.Box_info) error {
+func iniciarPrompts(url string, box utilidades.Box_info) error {
 
 	opciones := []string{fmt.Sprintf("%sVolver%s", utilidades.ANIL, utilidades.RESET), "Borrar contexto", "Adjuntar archivos de texto plano", "Eliminar archivos adjuntos", "Adjuntar imagen", "Ingresar prompt", "Mostrar historial"}
 
@@ -140,25 +140,25 @@ func iniciar_prompts(url string, box utilidades.Box_info) error {
 
 		case opciones[0]:
 
-			prompts.Descargar_modelo(box.Modelo, api_chat)
+			prompts.DescargarModelo(box.Modelo, api_chat)
 
 			return nil
 
 		case opciones[1]:
 
-			utilidades.Limpieza_rapida()
-			prompts.Borrar_memoria()
+			utilidades.LimpiezaRapida()
+			prompts.BorrarMemoria()
 
 		case opciones[2]:
 
-			arch_list := utilidades.Abrir_selector_archivos()
+			arch_list := utilidades.AbrirSelectorArchivos()
 
-			if utilidades.Slice_vacio(arch_list) {
+			if utilidades.SliceVacio(arch_list) {
 
 				continue
 			}
 
-			data, err := utilidades.Archivo_a_prompt(arch_list)
+			data, err := utilidades.ArchivoPrompt(arch_list)
 
 			archivo_prompt = data
 
@@ -174,45 +174,45 @@ func iniciar_prompts(url string, box utilidades.Box_info) error {
 
 		case opciones[4]:
 
-			imgs := utilidades.Abrir_selector_archivos()
+			imgs := utilidades.AbrirSelectorArchivos()
 
-			imagenes, imgerr := utilidades.Imagen_a_base64(imgs...)
+			imagenes, imgerr := utilidades.ImagenBase64(imgs...)
 
 			if imgerr != nil {
 
 				return imgerr
 			}
 
-			if utilidades.Slice_vacio(imagenes) {
+			if utilidades.SliceVacio(imagenes) {
 
 				continue
 			}
 
-			utilidades.Mostrar_archivos(imgs)
+			utilidades.MostrarArchivos(imgs)
 
-			if err := iniciar_conversacion(archivo_prompt, box, api_generate, false, imagenes, &historial); err != nil {
+			if err := iniciarConversacion(archivo_prompt, box, api_generate, false, imagenes, &historial); err != nil {
 
 				return err
 			}
 
 		case opciones[5]:
 
-			utilidades.Mostrar_archivos(archivo_prompt.Archivos)
+			utilidades.MostrarArchivos(archivo_prompt.Archivos)
 
-			if err := iniciar_conversacion(archivo_prompt, box, api_chat, true, []string{}, &historial); err != nil {
+			if err := iniciarConversacion(archivo_prompt, box, api_chat, true, []string{}, &historial); err != nil {
 
 				continue
 			}
 		case opciones[6]:
 
-			Mostrar_historial(historial)
+			MostrarHistorial(historial)
 
 		}
 	}
 
 }
 
-func listar_modelos_disponibles(url string) []string {
+func listarModelosDisponibles(url string) []string {
 
 	tags := fmt.Sprintf("%s/tags", url)
 
@@ -255,7 +255,7 @@ func listar_modelos_disponibles(url string) []string {
 
 }
 
-func checkear_status(url string, tiempo time.Duration) error {
+func checkearStatus(url string, tiempo time.Duration) error {
 
 	status := fmt.Sprintf("%s/version", url) // cambie status por version porque (/status) no siempre esta disponible
 
@@ -284,7 +284,7 @@ func checkear_status(url string, tiempo time.Duration) error {
 
 }
 
-func menu_modelos(modelos_disponibles []string) (string, error) {
+func menuModelos(modelos_disponibles []string) (string, error) {
 
 	ia_modelo, menuerr := menu.CrearMenu().
 		SetOpciones(modelos_disponibles).
@@ -318,7 +318,7 @@ func main() {
 
 	var url = fmt.Sprintf("http://%s:%d/api", Host, Puerto)
 
-	instalado := utilidades.Ollama_instalado()
+	instalado := utilidades.OllamaInstalado()
 
 	if !instalado {
 
@@ -326,16 +326,16 @@ func main() {
 		time.Sleep(time.Second * utilidades.TIEMPO_PAUSA)
 	}
 
-	if err := checkear_status(url, Timeout); err != nil {
+	if err := checkearStatus(url, Timeout); err != nil {
 
-		utilidades.Logueo_simple(err)
+		utilidades.LogueoSimple(err)
 		return
 
 	}
 
-	modelos_disponibles := listar_modelos_disponibles(url)
+	modelos_disponibles := listarModelosDisponibles(url)
 
-	if utilidades.Slice_vacio(modelos_disponibles) {
+	if utilidades.SliceVacio(modelos_disponibles) {
 
 		utilidades.Advertencia(`No hay modelos disponibles instalados actualmente, usa el comando "ollama pull (modelo)" para descargarlos`)
 		time.Sleep(time.Second * utilidades.TIEMPO_PAUSA)
@@ -353,12 +353,12 @@ func main() {
 
 	fmt.Print(utilidades.HOME)
 
-	go notificacion_salir()
+	go notificacionSalir()
 
 	for {
 		menu.Logo()
 		//TODO: si el usuario tiene muchos modelos se puede buguear visualmente, quiza deba corregir eso
-		Opcion_modelo, menuerr := menu_modelos(opciones_modelos)
+		Opcion_modelo, menuerr := menuModelos(opciones_modelos)
 
 		if menuerr != nil {
 
@@ -384,12 +384,12 @@ func main() {
 			Keep_alive:  Ka,
 		}
 
-		if err := iniciar_prompts(url, box); err != nil {
+		if err := iniciarPrompts(url, box); err != nil {
 
-			utilidades.Logueo_simple(err)
+			utilidades.LogueoSimple(err)
 
 		}
 
-		utilidades.Limpieza_rapida()
+		utilidades.LimpiezaRapida()
 	}
 }

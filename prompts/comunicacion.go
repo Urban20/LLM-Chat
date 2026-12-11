@@ -16,25 +16,25 @@ import (
 
 var Memoria []message_chat
 
-func Borrar_memoria() {
+func BorrarMemoria() {
 
 	Memoria = []message_chat{}
 
 }
 
 // quita el modelo de la carga (no tiene nada que ver con la instalacion de un nuevo modelo)
-func Descargar_modelo(modelo, endpoint string) {
+func DescargarModelo(modelo, endpoint string) {
 
 	payload := Mensaje_usuario{
 		Model:      modelo,
 		Keep_alive: 0,
 	}
 
-	struct_a_respuesta(payload, endpoint)
+	structRespuesta(payload, endpoint)
 
 }
 
-func Guardar_en_memoria(prompt, rol string) {
+func GuardarEnMemoria(prompt, rol string) {
 
 	mensaje_usuario := message_chat{Role: rol, Content: prompt}
 
@@ -43,7 +43,7 @@ func Guardar_en_memoria(prompt, rol string) {
 }
 
 // recibe una struct y la envia por POST al servidor
-func struct_a_respuesta(info any, endpoint string) (*http.Response, error) {
+func structRespuesta(info any, endpoint string) (*http.Response, error) {
 
 	msg_byte, jsonerr := json.Marshal(info)
 
@@ -70,7 +70,7 @@ func struct_a_respuesta(info any, endpoint string) (*http.Response, error) {
 }
 
 // recibo el prompt desde el LLM al usuario
-func recibir_prompt(resp *http.Response, carga *menu.Carga, wg *sync.WaitGroup, chat bool, prompt string, box utilidades.Box_info) utilidades.Respuesta_LLM {
+func recibirPrompt(resp *http.Response, carga *menu.Carga, wg *sync.WaitGroup, chat bool, prompt string, box utilidades.Box_info) utilidades.Respuesta_LLM {
 
 	var cuerpo string
 	respuesta := utilidades.Respuesta_LLM{Modelo: box.Modelo}
@@ -129,26 +129,26 @@ func recibir_prompt(resp *http.Response, carga *menu.Carga, wg *sync.WaitGroup, 
 
 	respuesta.Respuesta_raw = strings.TrimSpace(cuerpo)
 	respuesta.Prompt = prompt
-	respuesta.Tiempo = utilidades.Tiempo_actual()
+	respuesta.Tiempo = utilidades.TiempoActual()
 
 	return respuesta
 
 }
 
-func procesar_respuesta(r utilidades.Respuesta_LLM) {
+func procesarRespuesta(r utilidades.Respuesta_LLM) {
 
 	defer fmt.Printf("\n%stokens totales generados: %d %s", utilidades.FONDO_VERDE, r.Tokens, utilidades.RESET)
 
-	if utilidades.String_vacio(r.Respuesta_raw) {
+	if utilidades.StringVacio(r.Respuesta_raw) {
 
 		fmt.Print("\n\n")
 		utilidades.Error("la respuesta llego vacia")
 		return
 	}
 
-	Guardar_en_memoria(r.Respuesta_raw, "LLM (IA)")
+	GuardarEnMemoria(r.Respuesta_raw, "LLM (IA)")
 
-	if err := utilidades.Imprimir_markdown(r.Tiempo, r.Prompt, r.Modelo, r.Respuesta_raw); err != nil {
+	if err := utilidades.ImprimirMarkdown(r.Tiempo, r.Prompt, r.Modelo, r.Respuesta_raw); err != nil {
 
 		fmt.Print("\n\n")
 		utilidades.Error(err)
@@ -158,9 +158,9 @@ func procesar_respuesta(r utilidades.Respuesta_LLM) {
 }
 
 // envio el prompt desde el usuario al LLM
-func enviar_prompt(prompt string, box utilidades.Box_info, endpoint string, chat bool, imagenes []string) (*http.Response, error) {
+func enviarPrompt(prompt string, box utilidades.Box_info, endpoint string, chat bool, imagenes []string) (*http.Response, error) {
 
-	Guardar_en_memoria(prompt, "user")
+	GuardarEnMemoria(prompt, "user")
 
 	opciones := Opciones{
 		Num_ctx:     box.Ctx,
@@ -186,7 +186,7 @@ func enviar_prompt(prompt string, box utilidades.Box_info, endpoint string, chat
 
 	}
 
-	return struct_a_respuesta(json_prompt_usuario, endpoint)
+	return structRespuesta(json_prompt_usuario, endpoint)
 
 }
 
@@ -195,13 +195,13 @@ func Comunicacion(prompt_archivo, prompt string, box utilidades.Box_info, endpoi
 
 	p := utilidades.Estructura_prompt{
 		// prompt archivo se formatea por
-		Fecha:  utilidades.Fecha_hora(),
+		Fecha:  utilidades.FechaHora(),
 		Prompt: prompt,
 	}
 
 	prompt_total := prompt_archivo + p.Formatear_prompt()
 	// ver de reorganizar esto (quiza crear una struct para encapsular algunas cosas)
-	resp, prompterr := enviar_prompt(prompt_total, box, endpoint, chat, imagenes)
+	resp, prompterr := enviarPrompt(prompt_total, box, endpoint, chat, imagenes)
 
 	defer carga.Detener(wg)
 
@@ -212,11 +212,11 @@ func Comunicacion(prompt_archivo, prompt string, box utilidades.Box_info, endpoi
 
 	defer time.Sleep(time.Second * 5)
 
-	respuesta := recibir_prompt(resp, carga, wg, chat, prompt, box)
+	respuesta := recibirPrompt(resp, carga, wg, chat, prompt, box)
 
 	*historial = append(*historial, respuesta)
 
-	procesar_respuesta(respuesta)
+	procesarRespuesta(respuesta)
 
 	if !box.Archivo {
 
