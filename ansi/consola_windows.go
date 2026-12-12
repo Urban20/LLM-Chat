@@ -7,7 +7,7 @@ import (
 )
 
 // obtiene el estado actual del stdout y habilita la secuencia ansi para soportar el programa
-func Iniciar_ANSI() error {
+func IniciarANSI() error {
 
 	var modo_original uint32
 

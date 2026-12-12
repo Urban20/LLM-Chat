@@ -6,7 +6,7 @@ import (
 	"testing"
 )
 
-func TestEliminar_repetidos(t *testing.T) {
+func TestEliminarRepetidos(t *testing.T) {
 	tests := []struct {
 		name string // description of this test case
 		// Named input parameters for target function.
@@ -18,7 +18,7 @@ func TestEliminar_repetidos(t *testing.T) {
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
-			got := utilidades.Eliminar_repetidos(tt.elementos)
+			got := utilidades.EliminarRepetidos(tt.elementos)
 
 			if slices.Compare(got, tt.want) != 0 {
 
@@ -28,7 +28,7 @@ func TestEliminar_repetidos(t *testing.T) {
 	}
 }
 
-func TestString_vacio(t *testing.T) {
+func TestStringVacio(t *testing.T) {
 	tests := []struct {
 		name string // description of this test case
 		// Named input parameters for target function.
@@ -48,7 +48,7 @@ func TestString_vacio(t *testing.T) {
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
-			got := utilidades.String_vacio(tt.str)
+			got := utilidades.StringVacio(tt.str)
 
 			if got != tt.want {
 				t.Errorf("String_vacio() = %v, want %v", got, tt.want)
@@ -57,7 +57,7 @@ func TestString_vacio(t *testing.T) {
 	}
 }
 
-func TestSlices_Iguales(t *testing.T) {
+func TestSlicesIguales(t *testing.T) {
 	tests := []struct {
 		name string // description of this test case
 		// Named input parameters for target function.
@@ -73,7 +73,7 @@ func TestSlices_Iguales(t *testing.T) {
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
-			got := utilidades.Slices_Iguales(tt.sl1, tt.sl2)
+			got := utilidades.SlicesIguales(tt.sl1, tt.sl2)
 
 			if got != tt.want {
 				t.Errorf("Slices_Iguales() = %v, want %v", got, tt.want)
@@ -82,7 +82,7 @@ func TestSlices_Iguales(t *testing.T) {
 	}
 }
 
-func TestSeparar_lista(t *testing.T) {
+func TestSepararLista(t *testing.T) {
 	tests := []struct {
 		name string // description of this test case
 		// Named input parameters for target function.
@@ -102,9 +102,9 @@ func TestSeparar_lista(t *testing.T) {
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
-			got := utilidades.Separar_lista(tt.lista, tt.limite)
+			got := utilidades.SepararLista(tt.lista, tt.limite)
 
-			if !utilidades.Slices_Iguales(got, tt.want) {
+			if !utilidades.SlicesIguales(got, tt.want) {
 
 				t.Errorf("Separar_lista() = %v, want %v", got, tt.want)
 			}
@@ -134,7 +134,7 @@ func TestMax(t *testing.T) {
 	}
 }
 
-func TestLimpiar_listas(t *testing.T) {
+func TestLimpiarListas(t *testing.T) {
 	tests := []struct {
 		name string // description of this test case
 		// Named input parameters for target function.
@@ -148,7 +148,7 @@ func TestLimpiar_listas(t *testing.T) {
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
-			got := utilidades.Limpiar_listas(tt.l)
+			got := utilidades.LimpiarListas(tt.l)
 
 			if !slices.Equal(got, tt.want) {
 				t.Errorf("Limpiar_listas() = %v, want %v", got, tt.want)
@@ -157,7 +157,7 @@ func TestLimpiar_listas(t *testing.T) {
 	}
 }
 
-func TestSlice_vacio(t *testing.T) {
+func TestSliceVacio(t *testing.T) {
 	tests := []struct {
 		name string // description of this test case
 		// Named input parameters for target function.
@@ -172,7 +172,7 @@ func TestSlice_vacio(t *testing.T) {
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
-			got := utilidades.Slice_vacio(tt.sl)
+			got := utilidades.SliceVacio(tt.sl)
 
 			if got != tt.want {
 				t.Errorf("Slice_vacio() = %v, want %v", got, tt.want)

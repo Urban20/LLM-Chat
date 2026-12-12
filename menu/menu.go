@@ -19,7 +19,7 @@ func retroceder(n int) {
 
 }
 
-func actualizar_seccion(n, rep int) {
+func actualizarSeccion(n, rep int) {
 
 	retroceder(n)
 
@@ -33,7 +33,7 @@ func actualizar_seccion(n, rep int) {
 
 }
 
-func leer_tecla(i, pag *int, tecla []byte, paginar bool) bool {
+func leerTecla(i, pag *int, tecla []byte, paginar bool) bool {
 	os.Stdin.Read(tecla)
 	flechas := tecla[2]
 
@@ -78,7 +78,7 @@ func paginado(pag, max_len int) int {
 
 }
 
-func imprimir_opciones(op string, actual []string, i int) {
+func imprimirOpciones(op string, actual []string, i int) {
 
 	selec := actual[i]
 
@@ -91,7 +91,7 @@ func imprimir_opciones(op string, actual []string, i int) {
 
 }
 
-func limitar_indice(i, largo_op int) int {
+func limitarIndice(i, largo_op int) int {
 
 	if i > largo_op-1 {
 		i = 0
@@ -103,7 +103,7 @@ func limitar_indice(i, largo_op int) int {
 	return i
 }
 
-func desplegar_opcion(opciones []string, limite int, paginar bool) string {
+func desplegarOpcion(opciones []string, limite int, paginar bool) string {
 
 	var i int
 	var pag int
@@ -113,7 +113,7 @@ func desplegar_opcion(opciones []string, limite int, paginar bool) string {
 		limite = len(opciones)
 	}
 
-	fraccionado := utilidades.Separar_lista(opciones, limite)
+	fraccionado := utilidades.SepararLista(opciones, limite)
 	max_len := len(fraccionado)
 	var margen int
 
@@ -134,17 +134,17 @@ func desplegar_opcion(opciones []string, limite int, paginar bool) string {
 
 		for _, op := range actual {
 
-			i = limitar_indice(i, largo_op)
+			i = limitarIndice(i, largo_op)
 
-			imprimir_opciones(op, actual, i)
+			imprimirOpciones(op, actual, i)
 		}
 
-		if leer_tecla(&i, &pag, tecla, paginar) {
+		if leerTecla(&i, &pag, tecla, paginar) {
 
 			return actual[i]
 		}
 
-		actualizar_seccion(largo_op+margen, // le sumo los margenes de pagina
+		actualizarSeccion(largo_op+margen, // le sumo los margenes de pagina
 			utilidades.Max(actual)+2) // le sumo el margen
 
 	}
@@ -231,8 +231,8 @@ func (m Menu) Desplegar() (string, error) {
 
 	defer func() { rawerr = term.Restore(uintptr(utilidades.Stdin_fd), st) }()
 
-	return desplegar_opcion(
-		utilidades.Limpiar_listas(utilidades.Eliminar_repetidos(m.opciones)),
+	return desplegarOpcion(
+		utilidades.LimpiarListas(utilidades.EliminarRepetidos(m.opciones)),
 		m.limite,
 		m.paginar), rawerr
 

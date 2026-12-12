@@ -84,7 +84,7 @@ func Centrar(texto string) {
 
 }
 
-func Ollama_instalado() bool {
+func OllamaInstalado() bool {
 
 	/*
 		con esta funcion miro si Ollama esta en las variables de entorno del sistema
@@ -106,7 +106,28 @@ func Salir() {
 
 }
 
-func Imprimir_markdown(r Respuesta_LLM) error {
+func FormatearMarkdown(tiempo, prompt, modelo, respuesta_raw string, render *glamour.TermRenderer) (string, error) {
+
+	md, err := render.Render(fmt.Sprint( // evito inyecciones de placeholders
+		tiempo,
+		"**[USUARIO]**:",
+		"\n"+prompt,
+		"\n\n",
+		fmt.Sprintf("# LLM (%s):\n", modelo),
+		respuesta_raw,
+	))
+
+	return md, err
+}
+
+func CrearNuevoRender(coordx int) (*glamour.TermRenderer, error) {
+
+	return glamour.NewTermRenderer(
+		glamour.WithWordWrap(coordx-2), glamour.WithStylesFromJSONBytes(Estilos))
+
+}
+
+func ImprimirMarkdown(tiempo, prompt, modelo, respuesta_raw string) error {
 
 	x, y, termerr := term.GetSize(Stdout_fd)
 
@@ -115,28 +136,20 @@ func Imprimir_markdown(r Respuesta_LLM) error {
 		return termerr
 	}
 
-	render, termerr := glamour.NewTermRenderer(
-		glamour.WithWordWrap(x-2), glamour.WithStylesFromJSONBytes([]byte(Estilos)))
+	render, termerr := CrearNuevoRender(x)
 
 	if termerr != nil {
 
 		return termerr
 	}
 
-	md, err := render.Render(fmt.Sprint( // evito inyecciones de placeholders
-		Tiempo_actual(),
-		"**[USUARIO]**:",
-		"\n"+r.Prompt,
-		"\n\n",
-		fmt.Sprintf("# LLM (%s):\n", r.Modelo),
-		r.Respuesta_raw,
-	))
+	md, err := FormatearMarkdown(tiempo, prompt, modelo, respuesta_raw, render)
 
 	if err != nil {
 		return err
 	}
 
-	scroll := Crear_scroll(y).Renderizar(md)
+	scroll := CrearScroll(y).Renderizar(md)
 
 	if err := scroll.Iniciar(); err != nil {
 
@@ -146,20 +159,20 @@ func Imprimir_markdown(r Respuesta_LLM) error {
 	return nil
 }
 
-func Limpieza_rapida() {
+func LimpiezaRapida() {
 
 	fmt.Print(BORRADO)
 	fmt.Print(HOME)
 
 }
 
-func Logueo_simple(mensaje any) {
+func LogueoSimple(mensaje any) {
 	Error(mensaje)
 	time.Sleep(time.Second * TIEMPO_PAUSA)
 
 }
 
-func Eliminar_repetidos(elementos []string) []string {
+func EliminarRepetidos(elementos []string) []string {
 
 	copia := []string{}
 
@@ -177,7 +190,7 @@ func Eliminar_repetidos(elementos []string) []string {
 
 }
 
-func Formato_string_box(cuerpo map[string]string) []string {
+func FormatoStringBox(cuerpo map[string]string) []string {
 
 	var retorno []string
 
@@ -193,7 +206,7 @@ func Formato_string_box(cuerpo map[string]string) []string {
 
 }
 
-func Archivo_a_prompt(rutas []string) (Prompt_archivo, error) {
+func ArchivoPrompt(rutas []string) (Prompt_archivo, error) {
 
 	/*
 		funcion que lee archivos de texto plano como .txt, .md y los transforma en un string
@@ -247,7 +260,7 @@ func Archivo_a_prompt(rutas []string) (Prompt_archivo, error) {
 
 }
 
-func String_vacio(str string) bool {
+func StringVacio(str string) bool {
 
 	for _, c := range str {
 
@@ -262,18 +275,7 @@ func String_vacio(str string) bool {
 
 }
 
-func Input(str string) string {
-
-	fmt.Print(AMARILLO + str + ": " + RESET)
-	sc := bufio.NewScanner(os.Stdin)
-
-	sc.Scan()
-
-	return sc.Text()
-
-}
-
-func Input_multilinea(input string) string {
+func InputMultilinea(input string) string {
 	fmt.Print("\n")
 	var valor string
 
@@ -318,9 +320,9 @@ func Input_multilinea(input string) string {
 }
 
 //go:embed estilo.json
-var Estilos string
+var Estilos []byte
 
-func crear_selector(dir_actual string) *huh.FilePicker {
+func crearSelector(dir_actual string) *huh.FilePicker {
 
 	dir := huh.NewFilePicker()
 	dir.Picking(true)
@@ -343,7 +345,7 @@ func crear_selector(dir_actual string) *huh.FilePicker {
 	return dir
 }
 
-func Abrir_selector_archivos() []string {
+func AbrirSelectorArchivos() []string {
 
 	// espera un mensaje para el input y se devuelve la salida en formato de lista de strings
 	//para ser procesado por la ia (envio de archivos como texto plano , imagenes, etc)
@@ -369,7 +371,7 @@ func Abrir_selector_archivos() []string {
 
 	for {
 
-		dir := crear_selector(dir_actual)
+		dir := crearSelector(dir_actual)
 
 		if err := dir.Run(); err != nil {
 
@@ -379,7 +381,7 @@ func Abrir_selector_archivos() []string {
 
 		arch_actual := fmt.Sprintf("%v", dir.GetValue())
 
-		if String_vacio(arch_actual) {
+		if StringVacio(arch_actual) {
 
 			break
 		}
@@ -390,11 +392,11 @@ func Abrir_selector_archivos() []string {
 
 	}
 
-	return Eliminar_repetidos(arch_list)
+	return EliminarRepetidos(arch_list)
 
 }
 
-func Imagen_a_base64(rutas ...string) ([]string, error) {
+func ImagenBase64(rutas ...string) ([]string, error) {
 
 	var bases []string
 
@@ -435,7 +437,7 @@ func Imagen_a_base64(rutas ...string) ([]string, error) {
 
 }
 
-func Tiempo_actual() string {
+func TiempoActual() string {
 
 	t := time.Now()
 	hora, min, seg := t.Clock()
@@ -444,18 +446,18 @@ func Tiempo_actual() string {
 
 }
 
-func Fecha_hora() string {
+func FechaHora() string {
 
 	t := time.Now()
 	a, m, d := t.Date()
-	tiempo := Tiempo_actual()
+	tiempo := TiempoActual()
 	dia := t.Weekday().String()
 
 	return fmt.Sprintf("%s %d %s %d\t%s", dia, d, m, a, tiempo)
 
 }
 
-func Separar_lista(lista []string, limite int) [][]string {
+func SepararLista(lista []string, limite int) [][]string {
 
 	var elementos [][]string
 
@@ -485,7 +487,7 @@ func Separar_lista(lista []string, limite int) [][]string {
 }
 
 // para testing: compara dos listas de listas de string
-func Slices_Iguales(sl1, sl2 [][]string) bool {
+func SlicesIguales(sl1, sl2 [][]string) bool {
 
 	var i int
 	tam1 := len(sl1)
@@ -529,13 +531,13 @@ func Max(l []string) int {
 }
 
 // evitamos que la lista contenga elementos mal formateados, como strings vacios
-func Limpiar_listas(l []string) []string {
+func LimpiarListas(l []string) []string {
 
 	var copia []string
 
 	for _, v := range l {
 
-		if !String_vacio(v) {
+		if !StringVacio(v) {
 
 			copia = append(copia, v)
 
@@ -547,9 +549,9 @@ func Limpiar_listas(l []string) []string {
 
 }
 
-func Mostrar_archivos(l []string) {
+func MostrarArchivos(l []string) {
 
-	if Slice_vacio(l) {
+	if SliceVacio(l) {
 
 		return
 
@@ -572,11 +574,11 @@ func Mostrar_archivos(l []string) {
 }
 
 // se lo considera vacio si los elementos que lo componen son considerados strings vacios
-func Slice_vacio(sl []string) bool {
+func SliceVacio(sl []string) bool {
 
 	for _, el := range sl {
 
-		if !String_vacio(el) {
+		if !StringVacio(el) {
 
 			return false
 

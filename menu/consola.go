@@ -70,7 +70,7 @@ func (p *Carga) Detener(wg *sync.WaitGroup) {
 	fmt.Print("\r" + strings.Repeat(" ", len(p.estados[0])))
 }
 
-func Crear_carga() Carga {
+func CrearCarga() Carga {
 
 	c := Carga{
 

@@ -70,7 +70,7 @@ func (s Scroll) Renderizar(texto string) *Scroll {
 
 func (s Scroll) imprimirScroll(renglon []string) error {
 
-	Limpieza_rapida()
+	LimpiezaRapida()
 	var t string
 	var err error
 
@@ -105,7 +105,7 @@ func (s Scroll) imprimirScroll(renglon []string) error {
 	return err
 }
 
-func teclas_scroll(s *Scroll, tecla []byte) bool {
+func teclasScroll(s *Scroll, tecla []byte) bool {
 
 	flechas := tecla[2]
 
@@ -131,7 +131,7 @@ func teclas_scroll(s *Scroll, tecla []byte) bool {
 
 }
 
-func detectar_tecla() []byte {
+func detectarTecla() []byte {
 
 	buffer := make([]byte, 3)
 
@@ -143,7 +143,7 @@ func detectar_tecla() []byte {
 
 func (s Scroll) Iniciar() error {
 
-	Limpieza_rapida()
+	LimpiezaRapida()
 	fmt.Print(OCULTAR_CURSOR)
 
 	st, err := term.MakeRaw(s.fd)
@@ -174,9 +174,9 @@ func (s Scroll) Iniciar() error {
 
 	for {
 
-		tecla := detectar_tecla()
+		tecla := detectarTecla()
 
-		interrupcion := teclas_scroll(&s, tecla)
+		interrupcion := teclasScroll(&s, tecla)
 
 		if interrupcion {
 
@@ -208,7 +208,7 @@ func (s Scroll) Iniciar() error {
 
 }
 
-func Crear_scroll(alto int) *Scroll {
+func CrearScroll(alto int) *Scroll {
 
 	n_delta := alto - 3
 
