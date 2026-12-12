@@ -13,7 +13,8 @@ import (
 type Carga struct {
 	estados  []string
 	cargando bool
-	tiempo   float32
+	tiempo   time.Duration
+	wg       *sync.WaitGroup
 }
 
 func Logo() {
@@ -39,34 +40,36 @@ func Logo() {
 
 }
 
-func (p *Carga) Iniciar(wg *sync.WaitGroup) {
+func (p *Carga) Iniciar() {
 
 	fmt.Print("\n\n" + utilidades.OCULTAR_CURSOR)
 	defer fmt.Print(utilidades.MOSTRAR_CURSOR)
 
-	wg.Add(1)
-	defer wg.Done()
+	p.wg.Add(1)
+	defer p.wg.Done()
 
 	var i int
 
-	for p.cargando {
+	go func() {
+		for p.cargando {
 
-		if i > len(p.estados)-1 {
-			i = 0
+			if i > len(p.estados)-1 {
+				i = 0
+			}
+
+			fmt.Printf("\r%s", p.estados[i])
+			i++
+			time.Sleep(time.Millisecond * p.tiempo)
+
 		}
-
-		fmt.Printf("\r%s", p.estados[i])
-		i++
-		time.Sleep(time.Second * time.Duration(p.tiempo))
-
-	}
+	}()
 
 }
 
-func (p *Carga) Detener(wg *sync.WaitGroup) {
+func (p *Carga) Detener() {
 
 	p.cargando = false
-	wg.Wait()
+	p.wg.Wait()
 	fmt.Print("\r" + strings.Repeat(" ", len(p.estados[0])))
 }
 
@@ -74,10 +77,10 @@ func CrearCarga() Carga {
 
 	c := Carga{
 
-		estados: []string{"|", "/", "─", "\\"},
-
+		estados:  []string{"|", "/", "─", "\\"},
 		cargando: true,
-		tiempo:   utilidades.TIEMPO_CARGA}
+		tiempo:   100, // en milisegundos
+		wg:       &sync.WaitGroup{}}
 
 	return c
 

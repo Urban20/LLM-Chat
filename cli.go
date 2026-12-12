@@ -15,7 +15,7 @@ import (
 	"os/signal"
 	"runtime"
 	"slices"
-	"sync"
+
 	"syscall"
 	"time"
 
@@ -111,11 +111,9 @@ func iniciarConversacion(archivo_prompt utilidades.Prompt_archivo, box utilidade
 
 	carga := menu.CrearCarga()
 
-	wg := sync.WaitGroup{}
+	carga.Iniciar()
 
-	go carga.Iniciar(&wg)
-
-	if err := prompts.Comunicacion(archivo_prompt.Prompt, prompt, box, endpoint, &carga, &wg, chat, imagenes, historial); err != nil {
+	if err := prompts.Comunicacion(archivo_prompt.Prompt, prompt, box, endpoint, &carga, chat, imagenes, historial); err != nil {
 		fmt.Print("\n")
 		utilidades.Advertencia(err)
 		time.Sleep(time.Second * utilidades.TIEMPO_PAUSA)

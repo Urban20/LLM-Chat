@@ -52,12 +52,11 @@ const (
 )
 
 const (
-	KEY_ARRIBA   = 65
-	KEY_ABAJO    = 66
-	KEY_DER      = 67
-	KEY_IZQ      = 68
-	ENTER        = 13
-	TIEMPO_CARGA = 0.85
+	KEY_ARRIBA = 65
+	KEY_ABAJO  = 66
+	KEY_DER    = 67
+	KEY_IZQ    = 68
+	ENTER      = 13
 )
 
 const CONTENT_TYPE = "application/json"

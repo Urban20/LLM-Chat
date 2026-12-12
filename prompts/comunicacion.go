@@ -10,7 +10,6 @@ import (
 	"net/http"
 	"slices"
 	"strings"
-	"sync"
 	"time"
 )
 
@@ -70,7 +69,7 @@ func structRespuesta(info any, endpoint string) (*http.Response, error) {
 }
 
 // recibo el prompt desde el LLM al usuario
-func recibirPrompt(resp *http.Response, carga *menu.Carga, wg *sync.WaitGroup, chat bool, prompt string, box utilidades.Box_info) utilidades.Respuesta_LLM {
+func recibirPrompt(resp *http.Response, carga *menu.Carga, chat bool, prompt string, box utilidades.Box_info) utilidades.Respuesta_LLM {
 
 	var cuerpo string
 	respuesta := utilidades.Respuesta_LLM{Modelo: box.Modelo}
@@ -79,7 +78,7 @@ func recibirPrompt(resp *http.Response, carga *menu.Carga, wg *sync.WaitGroup, c
 
 	defer resp.Body.Close()
 
-	carga.Detener(wg)
+	carga.Detener()
 
 	fmt.Print("\n\n" + utilidades.GRIS_AZUL)
 
@@ -191,7 +190,7 @@ func enviarPrompt(prompt string, box utilidades.Box_info, endpoint string, chat 
 }
 
 // esta funcion se ocupa del envio y recepcion de los mensajes
-func Comunicacion(prompt_archivo, prompt string, box utilidades.Box_info, endpoint string, carga *menu.Carga, wg *sync.WaitGroup, chat bool, imagenes []string, historial *[]utilidades.Respuesta_LLM) error {
+func Comunicacion(prompt_archivo, prompt string, box utilidades.Box_info, endpoint string, carga *menu.Carga, chat bool, imagenes []string, historial *[]utilidades.Respuesta_LLM) error {
 
 	p := utilidades.Estructura_prompt{
 		// prompt archivo se formatea por
@@ -203,7 +202,7 @@ func Comunicacion(prompt_archivo, prompt string, box utilidades.Box_info, endpoi
 	// ver de reorganizar esto (quiza crear una struct para encapsular algunas cosas)
 	resp, prompterr := enviarPrompt(prompt_total, box, endpoint, chat, imagenes)
 
-	defer carga.Detener(wg)
+	defer carga.Detener()
 
 	if prompterr != nil {
 
@@ -212,7 +211,7 @@ func Comunicacion(prompt_archivo, prompt string, box utilidades.Box_info, endpoi
 
 	defer time.Sleep(time.Second * 5)
 
-	respuesta := recibirPrompt(resp, carga, wg, chat, prompt, box)
+	respuesta := recibirPrompt(resp, carga, chat, prompt, box)
 
 	*historial = append(*historial, respuesta)
 
