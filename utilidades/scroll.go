@@ -88,19 +88,7 @@ func (s Scroll) imprimirScroll(renglon []string) error {
 		return err
 	}
 
-	var rep int
-
-	if s.delta < Yactual {
-
-		rep = Yactual - s.delta - 1
-
-	} else {
-
-		rep = 0
-
-	}
-
-	fmt.Print("\r", strings.Repeat("\n", rep), s.instrucciones_desplazamiento)
+	MoverCursor(0, Yactual, fmt.Sprint(FONDO_VERDE, s.instrucciones_desplazamiento, RESET))
 
 	return err
 }

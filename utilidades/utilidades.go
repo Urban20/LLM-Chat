@@ -1,7 +1,6 @@
 package utilidades
 
 import (
-	"bufio"
 	_ "embed"
 	"encoding/base64"
 	"errors"
@@ -643,5 +642,11 @@ func ArchivoImg(dir string) bool {
 	}
 
 	return TipoArchivo("image", data)
+
+}
+
+func MoverCursor(col, filas int, str string) {
+
+	fmt.Printf("\033[%d;%dH%s", filas, col, str)
 
 }
