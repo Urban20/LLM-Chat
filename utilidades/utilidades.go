@@ -49,7 +49,7 @@ const (
 	MOSTRAR_CURSOR = "\033[?25h"
 	RETROCESO      = "\033[F"
 
-	VERSION = "V1.2.0"
+	VERSION = "V1.2.1"
 )
 
 const (
