@@ -145,7 +145,7 @@ func procesarRespuesta(r utilidades.Respuesta_LLM) {
 		return
 	}
 
-	GuardarEnMemoria(r.Respuesta_raw, "LLM (IA)")
+	GuardarEnMemoria(r.Respuesta_raw, "assistant")
 
 	if err := utilidades.ImprimirMarkdown(r.Tiempo, r.Prompt, r.Modelo, r.Respuesta_raw); err != nil {
 

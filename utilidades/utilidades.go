@@ -41,6 +41,7 @@ const (
 	ROJO_BRILLANTE  = "\033[91m"
 	VERDE_BRILLANTE = "\033[92m"
 	ANIL            = "\033[48;2;43;43;69m"
+	CLIPBOARD       = "\x1b]52;c;%s\x1b\\"
 )
 
 const (
