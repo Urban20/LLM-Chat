@@ -148,7 +148,10 @@ func ImprimirMarkdown(tiempo, prompt, modelo, respuesta_raw string) error {
 		return err
 	}
 
-	scroll := CrearScroll(y).Renderizar(md)
+	scroll := CrearScroll(y).
+		Renderizar(md).
+		SetTextoClipboard([]byte(respuesta_raw)).
+		SetClipboard(true)
 
 	if err := scroll.Iniciar(); err != nil {
 
@@ -648,5 +651,11 @@ func ArchivoImg(dir string) bool {
 func MoverCursor(col, filas int, str string) {
 
 	fmt.Printf("\033[%d;%dH%s", filas, col, str)
+
+}
+
+func SetearClipboard(msg []byte) {
+
+	fmt.Printf(CLIPBOARD, base64.StdEncoding.EncodeToString(msg))
 
 }

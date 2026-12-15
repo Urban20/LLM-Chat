@@ -56,6 +56,7 @@ var (
 func MostrarHistorial(historial []utilidades.Respuesta_LLM) error {
 
 	var h string
+	var string_raw string
 
 	x, y, err := term.GetSize(utilidades.Stdout_fd)
 
@@ -77,6 +78,7 @@ func MostrarHistorial(historial []utilidades.Respuesta_LLM) error {
 		md, _ := utilidades.FormatearMarkdown(rta.Tiempo, rta.Prompt, rta.Modelo, rta.Respuesta_raw, render)
 
 		h += fmt.Sprint("---", "\n", md, "\n", "---")
+		string_raw += fmt.Sprint(rta.Prompt, "\n", rta.Respuesta_raw, "\n")
 
 	}
 
@@ -86,7 +88,10 @@ func MostrarHistorial(historial []utilidades.Respuesta_LLM) error {
 
 	}
 
-	scroll := utilidades.CrearScroll(y).Renderizar(h)
+	scroll := utilidades.CrearScroll(y).
+		SetClipboard(true).
+		SetTextoClipboard([]byte(string_raw)).
+		Renderizar(h)
 
 	if err := scroll.Iniciar(); err != nil {
 

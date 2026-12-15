@@ -4,6 +4,7 @@ import (
 	"fmt"
 	"os"
 	"strings"
+	"time"
 
 	"golang.org/x/term"
 )
@@ -18,20 +19,8 @@ type Scroll struct {
 	instrucciones_desplazamiento string
 	instruccion_secundaria       string
 	separador                    string
-}
-
-// espera la tecla cuando el mensaje es tan corto que no se llega al bucle
-func esperarTecla() error {
-
-	tecla := make([]byte, 1)
-	_, err := os.Stdin.Read(tecla)
-
-	if err != nil {
-
-		return err
-	}
-
-	return nil
+	habilitarClipboard           bool
+	textoClipboard               []byte
 }
 
 func (s Scroll) SetInstruccionDesplazamiento(instruccion ...string) *Scroll {
@@ -61,7 +50,6 @@ func (s Scroll) SetSeparador(sep string) *Scroll {
 func (s Scroll) Renderizar(texto string) *Scroll {
 
 	s.renglones = strings.Split(texto, "\n")
-
 	s.tam_renglones = len(s.renglones)
 
 	return &s
@@ -93,9 +81,33 @@ func (s Scroll) imprimirScroll(renglon []string) error {
 	return err
 }
 
+func (s Scroll) teclaCopiar(tecla []byte) {
+
+	if tecla[0] == 'c' {
+
+		fmt.Println()
+		if s.habilitarClipboard {
+
+			SetearClipboard(s.textoClipboard)
+
+			Info("se copio al portapapeles")
+
+		} else {
+
+			Advertencia("copiar al portapapeles deshabilitado")
+		}
+
+		time.Sleep(time.Second * 1)
+
+	}
+
+}
+
 func teclasScroll(s *Scroll, tecla []byte) bool {
 
 	flechas := tecla[2]
+
+	s.teclaCopiar(tecla)
 
 	if tecla[0] == 'q' {
 
@@ -129,6 +141,22 @@ func detectarTecla() []byte {
 
 }
 
+func (s Scroll) SetClipboard(cond bool) *Scroll {
+
+	s.habilitarClipboard = cond
+
+	return &s
+
+}
+
+func (s Scroll) SetTextoClipboard(data []byte) *Scroll {
+
+	s.textoClipboard = data
+
+	return &s
+
+}
+
 func (s Scroll) Iniciar() error {
 
 	LimpiezaRapida()
@@ -149,7 +177,9 @@ func (s Scroll) Iniciar() error {
 	if s.fin >= s.tam_renglones {
 
 		s.SetInstruccionDesplazamiento(s.instruccion_secundaria).imprimirScroll(s.renglones)
-		esperarTecla()
+
+		tecla := detectarTecla()
+		s.teclaCopiar(tecla)
 
 		return nil
 
@@ -201,12 +231,17 @@ func CrearScroll(alto int) *Scroll {
 	n_delta := alto - 3
 
 	s := Scroll{delta: n_delta,
-		inicio:    0,
-		fin:       n_delta,
-		fd:        Stdin_fd,
-		separador: " | ",
+		inicio:             0,
+		fin:                n_delta,
+		fd:                 Stdin_fd,
+		separador:          " | ",
+		habilitarClipboard: false,
 	}
 
-	return s.SetInstruccionDesplazamiento("[Q para cancelar]", "[↑ ↓ / w s / scroll] para desplazarse").SetInstruccionSecundaria("[presionar cualquier tecla]")
+	copiar := "[ c ] copiar respuesta"
+
+	return s.
+		SetInstruccionDesplazamiento("[Q para cancelar]", "[↑ ↓ / w s / scroll] para desplazarse", copiar).
+		SetInstruccionSecundaria("[presionar cualquier tecla]", copiar)
 
 }
