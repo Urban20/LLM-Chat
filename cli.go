@@ -163,7 +163,12 @@ func iniciarPrompts(url string, box utilidades.Box_info) error {
 
 		case opciones[2]:
 
-			arch_list := utilidades.AbrirSelectorArchivos()
+			arch_list, err := utilidades.AbrirSelectorArchivos()
+
+			if err != nil {
+
+				return err
+			}
 
 			if utilidades.SliceVacio(arch_list) {
 
@@ -186,13 +191,18 @@ func iniciarPrompts(url string, box utilidades.Box_info) error {
 
 		case opciones[4]:
 
-			imgs := utilidades.AbrirSelectorArchivos()
+			imgs, err := utilidades.AbrirSelectorArchivos()
 
-			imagenes, imgerr := utilidades.ImagenBase64(imgs...)
+			if err != nil {
 
-			if imgerr != nil {
+				return err
+			}
 
-				return imgerr
+			imagenes, err := utilidades.ImagenBase64(imgs...)
+
+			if err != nil {
+
+				return err
 			}
 
 			if utilidades.SliceVacio(imagenes) {

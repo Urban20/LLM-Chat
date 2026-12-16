@@ -11,7 +11,6 @@ import (
 	"os"
 	"os/exec"
 	"path/filepath"
-	"runtime"
 	"slices"
 	"strings"
 	"time"
@@ -347,7 +346,7 @@ func crearSelector(dir_actual string) *huh.FilePicker {
 	return dir
 }
 
-func AbrirSelectorArchivos() []string {
+func AbrirSelectorArchivos() ([]string, error) {
 
 	// espera un mensaje para el input y se devuelve la salida en formato de lista de strings
 	//para ser procesado por la ia (envio de archivos como texto plano , imagenes, etc)
@@ -355,21 +354,12 @@ func AbrirSelectorArchivos() []string {
 	var arch_list = []string{}
 	fmt.Print("\n")
 
-	var env string
+	dir_actual, err := os.Getwd()
 
-	switch runtime.GOOS {
+	if err != nil {
 
-	case "windows":
-
-		env = "USERPROFILE"
-
-	default: // pensado para linux y mac
-
-		env = "HOME"
-
+		return arch_list, err
 	}
-
-	dir_actual := os.Getenv(env)
 
 	for {
 
@@ -377,7 +367,7 @@ func AbrirSelectorArchivos() []string {
 
 		if err := dir.Run(); err != nil {
 
-			break
+			return arch_list, err
 
 		}
 
@@ -394,7 +384,7 @@ func AbrirSelectorArchivos() []string {
 
 	}
 
-	return EliminarRepetidos(arch_list)
+	return EliminarRepetidos(arch_list), err
 
 }
 
