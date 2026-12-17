@@ -206,3 +206,26 @@ func TestTipoArchivo(t *testing.T) {
 		})
 	}
 }
+
+func TestKeepAliveASeg(t *testing.T) {
+	tests := []struct {
+		name string // description of this test case
+		// Named input parameters for target function.
+		ka   int
+		want int
+	}{
+
+		{name: "base", ka: 1, want: 60},
+		{name: "negativo", ka: -50, want: -50},
+		{name: "cero", ka: 0, want: 0},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			got := utilidades.KeepAliveASeg(tt.ka)
+
+			if got != tt.want {
+				t.Errorf("KeepAliveSeg() = %v, want %v", got, tt.want)
+			}
+		})
+	}
+}

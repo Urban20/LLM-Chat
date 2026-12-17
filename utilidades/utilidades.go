@@ -76,6 +76,24 @@ var (
 	box       = pterm.DefaultBox.WithVerticalString("│")
 )
 
+func KeepAliveASeg(ka int) int {
+
+	var keep_alive int
+
+	if ka > 0 {
+
+		keep_alive = ka * 60
+
+	} else {
+
+		keep_alive = ka
+
+	}
+
+	return keep_alive
+
+}
+
 func Centrar(texto string) {
 
 	pterm.DefaultCenter.Println(texto)

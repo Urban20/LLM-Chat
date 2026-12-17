@@ -26,7 +26,7 @@ const (
 	HOST_DEFAULT    = "localhost"
 	PUERTO_DEFAULT  = 11434
 	CTX_DEFAULT     = 16_000
-	TEMP_DEFAULT    = 0.5
+	TEMP_DEFAULT    = 1.0
 	TIMEOUT_DEFAULT = 5.0
 )
 
@@ -336,7 +336,7 @@ func main() {
 	Temp := *temp
 	Timeout := time.Duration(*timeout)
 	Out := *Output
-	Ka := *Keep_alive_min * 60 //conversion de min a seg
+	Ka := utilidades.KeepAliveASeg(*Keep_alive_min) //conversion de min a seg
 
 	var url = fmt.Sprintf("http://%s:%d/api", Host, Puerto)
 

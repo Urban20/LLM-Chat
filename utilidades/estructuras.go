@@ -31,7 +31,7 @@ func (b Box_info) Box_informacion() {
 		"Sistema operativo":   runtime.GOOS,
 		"Temperatura del LLM": fmt.Sprintf("%.2f", b.Temperatura),
 		"Contexto del LLM":    strconv.Itoa(b.Ctx),
-		"Keep alive":          fmt.Sprintf("%d seg", b.Keep_alive),
+		"Keep alive":          strconv.Itoa(b.Keep_alive),
 	}
 	contenidos := FormatoStringBox(contenido_box)
 
